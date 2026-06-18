@@ -1,0 +1,40 @@
+name: advertisers
+type: dim_table
+table: public.advertisers
+grain: one row per advertiser / brand (18 rows)
+description: |
+  Advertiser dimension — brands buying P7S1 inventory, their category, home
+  agency, and trailing spend. Drives the Vertrieb brand-watchlist skill.
+use_for:
+  - Advertiser lookups, category spend, agency relationships.
+  - Joining campaigns to advertiser context.
+do_not_use_for:
+  - Campaign-level flight detail (use campaigns).
+joins:
+  - target_entity: campaigns
+    relationship: one_to_many
+    join_columns:
+      from: id
+      to: advertiser_id
+dimensions:
+  - name: id
+    sql: id
+    type: string
+    description: Slug primary key, e.g. bmw, lidl, telekom
+  - name: name
+    sql: name
+    type: string
+  - name: category
+    sql: category
+    type: string
+    profile:
+      sample_values: [automotive, retail, telco, finance, fmcg, pharma, tech]
+  - name: agency
+    sql: agency
+    type: string
+    description: Booking agency / media buyer
+measures:
+  - name: trailing_spend_eur
+    sql: trailing_spend_eur
+    type: sum
+    description: Trailing 4-quarter spend in euros

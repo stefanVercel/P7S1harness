@@ -1,0 +1,91 @@
+# Canonical ProSiebenSat.1 media metrics (2026)
+# Use these definitions for consistent aggregations in SQL and charts.
+
+metrics:
+  - id: weekly_reach
+    label: Weekly Reach
+    description: Unique viewers reached by a channel in an average week, in millions.
+    formula: "channels.weekly_reach_m"
+    unit: millions
+    objective: maximize
+    sql_hint: "SELECT name, weekly_reach_m FROM channels ORDER BY weekly_reach_m DESC"
+
+  - id: share_of_viewing
+    label: Share of Viewing
+    description: A channel's share of total viewing time, as a percentage.
+    formula: "channels.share_of_viewing_pct"
+    unit: percent
+    objective: maximize
+    sql_hint: "SELECT name, share_of_viewing_pct FROM channels ORDER BY share_of_viewing_pct DESC"
+
+  - id: demo_share
+    label: Demo Share
+    description: A show's audience share within its target demographic (e.g. A 14-49), as a percentage. The primary ratings currency.
+    formula: "shows.demo_share_pct"
+    unit: percent
+    objective: maximize
+    sql_hint: "SELECT title, channel_name, demo_share_pct FROM shows WHERE slot='primetime' ORDER BY demo_share_pct DESC"
+
+  - id: avg_viewers
+    label: Average Audience
+    description: Mean audience for a show, in millions.
+    formula: "shows.avg_viewers_m"
+    unit: millions
+    objective: maximize
+    sql_hint: "SELECT title, avg_viewers_m FROM shows ORDER BY avg_viewers_m DESC"
+
+  - id: cpm
+    label: CPM
+    description: Cost per mille — price to reach 1,000 viewers in the target demo, in euros. Primetime is highest; daytime/late lowest.
+    formula: "shows.cpm_eur (or campaigns.cpm_eur for a booked campaign)"
+    unit: eur
+    objective: contextual
+    sql_hint: "SELECT title, slot, cpm_eur FROM shows ORDER BY cpm_eur DESC"
+
+  - id: sellable_slots
+    label: Sellable Ad Slots
+    description: Number of ad slots available to sell per episode; sum for total inventory.
+    formula: "SUM(shows.ad_slots) GROUP BY channel"
+    unit: count
+    objective: maximize
+    sql_hint: "SELECT channel_name, SUM(ad_slots) AS slots FROM shows GROUP BY channel_name ORDER BY slots DESC"
+
+  - id: campaign_budget
+    label: Campaign Budget
+    description: Total media budget for a campaign booking, in euros. Roll up by quarter, advertiser or status.
+    formula: "SUM(campaigns.budget_eur)"
+    unit: eur
+    objective: maximize
+    sql_hint: "SELECT quarter, SUM(budget_eur) FROM campaigns GROUP BY quarter ORDER BY quarter"
+
+  - id: projected_reach
+    label: Projected Reach
+    description: Estimated unique reach for a campaign, in millions.
+    formula: "campaigns.reach_m"
+    unit: millions
+    objective: maximize
+    sql_hint: "SELECT name, reach_m, budget_eur FROM campaigns ORDER BY reach_m DESC"
+
+  - id: affinity_index
+    label: Affinity Index
+    description: How strongly a segment over- or under-indexes vs the general population (100 = average). >120 is a strong target.
+    formula: "audience_segments.index_vs_pop"
+    unit: index
+    objective: maximize
+    sql_hint: "SELECT name, index_vs_pop, top_channel_id FROM audience_segments ORDER BY index_vs_pop DESC"
+
+  - id: ad_revenue
+    label: Annual Ad Revenue
+    description: Annual gross advertising revenue for a channel, in euros.
+    formula: "channels.ad_revenue_eur"
+    unit: eur
+    objective: maximize
+    sql_hint: "SELECT name, ad_revenue_eur FROM channels ORDER BY ad_revenue_eur DESC"
+
+  - id: story_relevance
+    label: Story Relevance
+    description: Editorial relevance score for a wire story (0-100). Combine with priority for ranking.
+    formula: "wire_stories.relevance_pct"
+    unit: percent
+    objective: maximize
+    sql_hint: "SELECT headline, relevance_pct, priority FROM wire_stories ORDER BY relevance_pct DESC, priority ASC"

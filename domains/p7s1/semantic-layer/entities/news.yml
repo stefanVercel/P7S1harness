@@ -1,0 +1,30 @@
+name: news
+type: fact_table
+table: public.news
+grain: one row per published P7S1 / industry headline (40 rows)
+description: |
+  Published news feed — programming announcements, ad-sales wins, Joyn product
+  news, ratings, and industry moves. Distinct from wire_stories (inbound, unranked).
+use_for:
+  - Recent published headlines by topic.
+do_not_use_for:
+  - Editorial ranking decisions (use wire_stories).
+sample_questions:
+  - Latest Joyn product news?
+  - Recent programming announcements?
+dimensions:
+  - name: category
+    sql: category
+    type: string
+    profile:
+      sample_values: [programming, adsales, product, ratings, industry]
+  - name: headline
+    sql: headline
+    type: string
+  - name: date
+    sql: date
+    type: date
+  - name: source
+    sql: source
+    type: string
+measures: []

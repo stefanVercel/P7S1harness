@@ -1,0 +1,46 @@
+name: wire_stories
+type: fact_table
+table: public.wire_stories
+grain: one row per inbound wire item (28 rows)
+description: |
+  Inbound news wire items (dpa / Reuters / AFP) scored for editorial relevance.
+  Core table for the Redaktion wire-story-ranking and consistency-check skills.
+  The editorial pipeline drafts articles from high-relevance stories.
+use_for:
+  - Ranking the day's stories, picking the morning headline pack.
+  - Finding source stories for article drafts (article_drafts.source_rumor_id).
+do_not_use_for:
+  - Ad-sales or audience data.
+dimensions:
+  - name: id
+    sql: id
+    type: string
+  - name: headline
+    sql: headline
+    type: string
+  - name: topic
+    sql: topic
+    type: string
+    profile:
+      sample_values: [politics, sport, business, entertainment, tech, world]
+  - name: source
+    sql: source
+    type: string
+    profile:
+      sample_values: [dpa, reuters, afp]
+  - name: status
+    sql: status
+    type: string
+    profile:
+      sample_values: [new, ranked, drafted, published]
+  - name: ingested_at
+    sql: ingested_at
+    type: timestamp
+  - name: drafted_at
+    sql: drafted_at
+    type: timestamp
+measures:
+  - name: relevance_score
+    sql: relevance_score
+    type: avg
+    description: Editorial relevance score 0–100

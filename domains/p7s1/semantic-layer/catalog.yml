@@ -1,0 +1,149 @@
+# ProSiebenSat.1 semantic catalog (2026)
+# Start here to discover entities. Full field detail lives in entities/*.yml.
+
+entities:
+  - name: channels
+    grain: one row per P7S1 channel / property
+    table: public.channels
+    description: |
+      The 6 ProSiebenSat.1 properties — Sat.1, ProSieben, Kabel Eins, sixx, ProSieben Maxx
+      and the Joyn streaming platform — with reach, share of viewing, target demo and
+      annual gross ad revenue.
+    sample_questions:
+      - Which channel has the highest weekly reach?
+      - Compare ProSieben and Sat.1 by share of viewing and ad revenue.
+      - What is Joyn's weekly reach?
+    use_for:
+      - Channel identity, reach, share and ad-revenue lookups.
+      - Reach / revenue rankings and channel comparisons.
+      - Joining shows and campaigns to their channel.
+    do_not_use_for:
+      - Individual show ratings (use shows entity).
+      - Advertiser budgets (use advertisers / campaigns).
+    join_hints:
+      - "shows.channel_id -> channels.id"
+      - "campaigns reference channels by name in the channels text column"
+    dimensions: [id, name, short_name, type, target_demo, flagship_show]
+    measures: [weekly_reach_m, avg_daily_reach_m, share_of_viewing_pct, ad_revenue_eur]
+
+  - name: shows
+    grain: one row per show / title (the sellable inventory)
+    table: public.shows
+    description: |
+      ~51 shows across all channels — the primary inventory entity. Ratings (avg viewers,
+      demo share), scheduling slot, rights window, sellable ad slots and CPM in the target demo.
+    sample_questions:
+      - Top primetime shows by demo share?
+      - Which Joyn originals have the highest audience?
+      - Which shows have rights expiring before 2028?
+      - How many sellable ad slots does ProSieben primetime have?
+    use_for:
+      - Show lookups, ratings rankings, inventory and CPM analysis.
+      - Filtering by slot, genre, format, rights window.
+      - Joining to channels and wire stories.
+    do_not_use_for:
+      - Channel-level aggregates without GROUP BY (use channels or aggregate in SQL).
+    join_hints:
+      - "shows.channel_id -> channels.id"
+      - "wire_stories.show_id -> shows.id"
+    dimensions: [id, title, channel_id, channel_name, genre, format, slot, is_flagship, is_original, status]
+    measures: [avg_viewers_m, demo_share_pct, ad_slots, cpm_eur, episodes]
+
+  - name: advertisers
+    grain: one row per advertiser / brand
+    table: public.advertisers
+    description: |
+      18 advertisers across automotive, retail, finance, telco, CPG, pharma and tech —
+      with sector, primary target demo, annual media budget and key-account flag.
+    sample_questions:
+      - Which key-account advertisers have the biggest budgets?
+      - List automotive advertisers and their budgets.
+      - Who are our top CPG spenders?
+    use_for:
+      - Advertiser profiles, budgets, sector analysis.
+      - Joining to campaigns.
+    do_not_use_for:
+      - Individual campaign bookings (use campaigns).
+    join_hints:
+      - "campaigns.advertiser_id -> advertisers.id"
+    dimensions: [id, name, sector, hq_city, primary_demo, is_key_account]
+    measures: [annual_budget_eur]
+
+  - name: campaigns
+    grain: one row per campaign booking
+    table: public.campaigns
+    description: |
+      ~39 campaigns across Q1–Q4 2026 with budget, channel mix, target demo, projected
+      reach, CPM and status (proposed | booked | live | completed). The core Vertrieb
+      (sales) planning entity.
+    sample_questions:
+      - What's the Q4 2026 campaign pipeline by budget?
+      - Which campaigns are still only 'proposed'?
+      - Total booked budget per channel this quarter?
+    use_for:
+      - Campaign pipeline, media-plan analysis, sales forecasting.
+      - Budget / reach / CPM rollups by quarter, advertiser or channel.
+    do_not_use_for:
+      - Advertiser-level annual budgets (use advertisers).
+    join_hints:
+      - "campaigns.advertiser_id -> advertisers.id"
+    dimensions: [id, advertiser_name, name, quarter, channels, primary_demo, status]
+    measures: [budget_eur, reach_m, cpm_eur]
+
+  - name: audience_segments
+    grain: one row per audience segment
+    table: public.audience_segments
+    description: |
+      7 audience segments (e.g. Young Urban Streamers, Family Primetime) with size,
+      affinity index vs the general population, average age, and top channel / genre.
+      Used for targeting and media-plan rationale.
+    sample_questions:
+      - Which segment over-indexes most for Joyn?
+      - What's the biggest audience segment?
+      - Best segment to reach affluent decision-makers?
+    use_for:
+      - Targeting rationale, segment sizing, channel/genre affinity.
+    do_not_use_for:
+      - Individual show ratings (use shows).
+    join_hints:
+      - "audience_segments.top_channel_id -> channels.id"
+    dimensions: [id, name, top_channel_id, top_genre]
+    measures: [size_m, index_vs_pop, avg_age]
+
+  - name: wire_stories
+    grain: one row per incoming wire / industry story
+    table: public.wire_stories
+    description: |
+      ~28 incoming industry stories (ratings, streaming, advertising, industry, regulation)
+      with priority, relevance and status. The trigger feed the editorial agent drafts from.
+    sample_questions:
+      - What are today's breaking media stories?
+      - Highest-relevance ratings stories this week?
+      - Which wire stories relate to Joyn?
+    use_for:
+      - Editorial triggers, story ranking, newsroom feeds.
+    do_not_use_for:
+      - Published articles (those live in article_drafts).
+    join_hints:
+      - "wire_stories.show_id -> shows.id"
+      - "wire_stories.channel_id -> channels.id"
+    dimensions: [category, headline, source, status, priority, date]
+    measures: [relevance_pct]
+
+  - name: news
+    grain: one row per news headline
+    table: public.news
+    description: |
+      ~22 news items — ratings updates, advertising, streaming and industry headlines.
+    sample_questions:
+      - Latest ratings news?
+      - Recent advertising headlines?
+    use_for:
+      - Headlines, recent events, news feeds by category or channel.
+    do_not_use_for:
+      - Detailed ratings (use shows).
+    join_hints:
+      - "news.channel_id -> channels.id"
+      - "news.show_id -> shows.id"
+    dimensions: [category, headline, source, date]
+    measures: []

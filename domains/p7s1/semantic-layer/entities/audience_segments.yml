@@ -1,0 +1,36 @@
+name: audience_segments
+type: dim_table
+table: public.audience_segments
+grain: one row per addressable audience segment (7 rows)
+description: |
+  Audience segment dimension for the Vertrieb audience-segmentation skill —
+  reach, index vs population, and primary channels for each segment.
+use_for:
+  - Targeting and segmentation, reach modelling, segment-to-channel fit.
+do_not_use_for:
+  - Individual viewer data (none exists; segments are aggregates).
+dimensions:
+  - name: id
+    sql: id
+    type: string
+  - name: code
+    sql: code
+    type: string
+    description: Trading code, e.g. "M 25–54", "HHI top quartile"
+  - name: name
+    sql: name
+    type: string
+    description: Human label, e.g. "Affluent automotive intenders"
+  - name: primary_channels
+    sql: primary_channels
+    type: string
+    description: Channels where the segment over-indexes
+measures:
+  - name: reach_m
+    sql: reach_m
+    type: sum
+    description: Addressable reach in millions
+  - name: index_vs_pop
+    sql: index_vs_pop
+    type: avg
+    description: Concentration index vs general population (100 = average)
