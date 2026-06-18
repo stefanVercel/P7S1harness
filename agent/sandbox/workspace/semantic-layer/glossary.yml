@@ -1,0 +1,70 @@
+# ProSiebenSat.1 media & ad-sales terminology (2026)
+
+terms:
+  weekly_reach:
+    definition: |
+      Unique viewers/users reached by a channel in an average week, in millions
+      (channels.weekly_reach_m). Linear + AVOD combined where applicable.
+    related: [channels.weekly_reach_m, metrics.total_weekly_reach]
+
+  avod:
+    definition: |
+      Ad-supported video on demand. On the P7S1 side this is primarily Joyn.
+      Sold on a CPM basis with addressable targeting. Contrast with linear.
+    related: [channels.kind, metrics.avg_cpm]
+
+  linear:
+    definition: |
+      Traditional broadcast TV (Sat.1, ProSieben, Kabel Eins, sixx). Sold on
+      GRPs and daypart; higher CPM, broad reach, limited addressability.
+    related: [channels.kind]
+
+  cpm:
+    definition: |
+      Cost per mille — price for 1,000 ad impressions, in euros
+      (campaigns.cpm_eur). Joyn AVOD ~€22, linear prime ~€71.
+    related: [campaigns.cpm_eur, metrics.avg_cpm]
+
+  grp:
+    definition: |
+      Gross rating point — 1% of the target audience reached once. Linear
+      planning currency. 100 GRPs = full target reached once on average.
+
+  daypart:
+    definition: |
+      Time band for linear inventory: daytime, access, prime, late.
+      Prime (20:15+) is the most valuable.
+    values: ["daytime", "access", "prime", "late"]
+
+  target_group:
+    definition: |
+      The demographic a campaign is sold against. P7S1's core trading currency
+      is Erwachsene 14–49; premium automotive often trades M 25–54.
+    related: [campaigns.target_group, audience_segments.code]
+
+  brand_safety:
+    definition: |
+      Rules excluding ad adjacency to unsuitable content (e.g. automotive away
+      from hard-news crashes / motorsport incidents). Tracked per campaign.
+    related: [campaigns.brand_safety_notes]
+
+  share_of_voice:
+    definition: |
+      A brand's share of total category ad spend on P7S1 inventory in a quarter.
+      Used in the brand-watchlist skill to flag competitive pressure.
+
+  wire_story:
+    definition: |
+      An inbound news item from dpa / Reuters / AFP (wire_stories table),
+      scored for relevance. The Redaktion agent ranks these for the headline pack.
+    related: [wire_stories.relevance_score]
+
+  pacing:
+    definition: |
+      How fast a campaign is spending vs. its flight plan. Under-pacing risks
+      unspent budget; over-pacing risks early burnout.
+
+  addressable:
+    definition: |
+      Inventory that can be targeted to specific households/segments (Joyn AVOD,
+      addressable TV) rather than broadcast to everyone.

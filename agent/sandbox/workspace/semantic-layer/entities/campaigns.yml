@@ -1,0 +1,68 @@
+name: campaigns
+type: fact_table
+table: public.campaigns
+grain: one row per campaign flight (39 rows)
+description: |
+  Campaign facts — budget, target group, channel mix, CPM, pacing, and
+  brand-safety notes. Core table for the Vertrieb campaign-planning skill.
+use_for:
+  - Spend by advertiser/category/quarter, CPM and reach planning, pacing.
+  - Risk analysis: which segments are pacing down next quarter.
+do_not_use_for:
+  - Channel reach totals (use channels) or program data (use shows).
+joins:
+  - target_entity: advertisers
+    relationship: many_to_one
+    join_columns:
+      from: advertiser_id
+      to: id
+dimensions:
+  - name: id
+    sql: id
+    type: string
+  - name: name
+    sql: name
+    type: string
+    description: Campaign name, e.g. "BMW iX Q4 Launch"
+  - name: advertiser_id
+    sql: advertiser_id
+    type: string
+    description: FK to advertisers.id
+  - name: quarter
+    sql: quarter
+    type: string
+    profile:
+      sample_values: [Q1-2026, Q2-2026, Q3-2026, Q4-2026]
+  - name: target_group
+    sql: target_group
+    type: string
+    description: Demo sold against, e.g. "M 25–54", "Erwachsene 14–49"
+  - name: channel_mix
+    sql: channel_mix
+    type: string
+    description: Free-text mix summary, e.g. "70% Joyn AVOD / 30% Sat.1 linear"
+  - name: status
+    sql: status
+    type: string
+    profile:
+      sample_values: [proposed, booked, live, completed]
+  - name: brand_safety_notes
+    sql: brand_safety_notes
+    type: string
+measures:
+  - name: budget_eur
+    sql: budget_eur
+    type: sum
+    description: Total campaign budget in euros
+  - name: cpm_eur
+    sql: cpm_eur
+    type: avg
+    description: Blended CPM in euros
+  - name: reach_m
+    sql: reach_m
+    type: sum
+    description: Projected unique reach in millions
+  - name: pacing_pct
+    sql: pacing_pct
+    type: avg
+    description: Spend pacing vs flight plan (100 = on plan)
