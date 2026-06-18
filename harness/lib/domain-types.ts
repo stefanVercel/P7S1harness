@@ -28,6 +28,11 @@ export interface BrandConfig {
   readonly ogImage: string;
   /** Optional human-readable font family name (informational). */
   readonly fontFamily?: string;
+  /**
+   * Optional URL of the customer website this brand was derived from. Recorded
+   * by the Domain Studio scaffolder so the design source stays traceable.
+   */
+  readonly sourceUrl?: string;
 }
 
 export interface ExamplePrompt {
