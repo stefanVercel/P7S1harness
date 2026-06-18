@@ -1,0 +1,14 @@
+# Domain glossary — business terms the agent should understand.
+#
+# The whole `semantic-layer/` directory is synced into the agent sandbox at
+# `agent/sandbox/workspace/semantic-layer/` by `pnpm domain:semantic` (also run
+# automatically on predev/prebuild). Add table descriptions, metric
+# definitions, and synonyms here so the agent can map natural language to SQL.
+
+terms:
+  - term: item
+    definition: A single record in the `items` table.
+    synonyms: [record, row, entry]
+  - term: value
+    definition: The numeric measure attached to each item.
+    synonyms: [amount, measure]

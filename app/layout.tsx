@@ -1,12 +1,15 @@
 /**
- * Root layout. Loads the P7S1 brand typefaces, wraps the tree in a single
- * tooltip provider, and pulls in the global theme tokens (globals.css). All
- * routes render inside this shell.
+ * Root layout. Loads the brand typefaces, wraps the tree in a single tooltip
+ * provider, and pulls in the global theme tokens (globals.css). Page metadata
+ * (title, description, favicon, OG image) is driven by the ACTIVE DOMAIN config
+ * so the shell follows whichever domain is mounted. All routes render inside
+ * this shell.
  */
 import type { Metadata } from "next";
 import { Geist_Mono, Montserrat } from "next/font/google";
 import type { ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import domain from "@/domain.config";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -28,9 +31,14 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ProSiebenSat.1 Intelligence Harness",
-  description:
-    "One agent, three teams: a ProSiebenSat.1 media-intelligence harness with a Neon + filesystem semantic layer, dual answer modes, and savable media plans, dashboards, and editorial drafts.",
+  title: domain.name,
+  description: domain.tagline,
+  icons: { icon: domain.brand.favicon },
+  openGraph: {
+    title: domain.name,
+    description: domain.tagline,
+    images: [domain.brand.ogImage],
+  },
 };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {

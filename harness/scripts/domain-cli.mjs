@@ -28,11 +28,12 @@ function fail(msg) {
   process.exit(1);
 }
 
-function replaceTokens(content, tokens) {
-  return Object.entries(tokens).reduce(
-    (out, [key, value]) => out.split(`{{${key}}}`).join(value),
-    content,
-  );
+// The template uses the literal slug `_template` for its own `config.slug` and
+// its brand asset paths (`/domains/_template/...`), so it stays a VALID domain
+// that `pnpm domain:validate _template` passes. Scaffolding a new domain is
+// therefore a straight rename of that literal to the new slug.
+function rekeyTemplate(content, slug) {
+  return content.split(TEMPLATE).join(slug);
 }
 
 function walkFiles(dir) {
@@ -74,14 +75,9 @@ function cmdNew(slug) {
   if (!existsSync(templateDir)) fail(`Template not found at ${templateDir}.`);
 
   cpSync(templateDir, dest, { recursive: true });
-  const tokens = {
-    SLUG: slug,
-    NAME: `${slug} Research Agent`,
-    TAGLINE: `A ${slug} research agent built on the eve harness.`,
-  };
   for (const file of walkFiles(dest)) {
     const original = readFileSync(file, "utf8");
-    const replaced = replaceTokens(original, tokens);
+    const replaced = rekeyTemplate(original, slug);
     if (replaced !== original) writeFileSync(file, replaced);
   }
   mkdirSync(join(REPO_ROOT, "public", "domains", slug), { recursive: true });

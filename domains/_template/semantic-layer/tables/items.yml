@@ -1,0 +1,19 @@
+# Semantic description of the `items` table.
+table: items
+description: Generic example table. Replace with your domain's real tables.
+columns:
+  - name: id
+    type: bigint
+    description: Primary key.
+  - name: name
+    type: text
+    description: Human-readable item name.
+  - name: category
+    type: text
+    description: One of a small set of category labels.
+  - name: value
+    type: numeric
+    description: Numeric measure for the item.
+  - name: created_at
+    type: timestamptz
+    description: Row creation timestamp.

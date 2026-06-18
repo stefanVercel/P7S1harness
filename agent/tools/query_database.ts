@@ -1,12 +1,18 @@
 /**
- * The agent's read-only window into the Bundesliga database. Safety is layered
- * deliberately: this tool refuses to run without a configured DB, then
- * `validateReadOnlySql` rejects anything that isn't a single SELECT/WITH, and
- * `runReadOnlyQuery` still executes inside a `read only` transaction — so even a
- * validator miss can't mutate data. Results come back JSON-safe for replay.
+ * The agent's read-only window into the active domain's Postgres database.
+ * Safety is layered deliberately: this tool refuses to run without a configured
+ * DB, then `validateReadOnlySql` rejects anything that isn't a single
+ * SELECT/WITH, and `runReadOnlyQuery` still executes inside a `read only`
+ * transaction — so even a validator miss can't mutate data. Results come back
+ * JSON-safe for replay.
+ *
+ * The tool description is domain-agnostic: tables, columns and units are
+ * documented in the per-domain semantic layer (synced into
+ * /workspace/semantic-layer), not hard-coded here.
  */
 import { defineTool } from "eve/tools";
 import { z } from "zod";
+import domain from "../lib/active-domain.generated.ts";
 import {
   DEFAULT_ROW_LIMIT,
   MAX_ROW_LIMIT,
@@ -16,26 +22,22 @@ import {
 } from "../lib/db.ts";
 
 export default defineTool({
-  description: `Run a single read-only SQL query against the ProSiebenSat.1 Postgres database (Neon).
+  description: `Run a single read-only SQL query against the ${domain.name} Postgres database.
 
 Use this for anything that needs filtering, sorting, ranking, grouping, or aggregation across the
-dataset — e.g. "channels by weekly reach", "Q4 campaign spend by category", "shows with the highest
-target-group share", "advertisers whose deals expire this quarter". For a single channel's profile or
-one campaign, reading the semantic-layer files (read_file / grep over /workspace/semantic-layer) is
-usually faster.
+dataset. For a single entity's profile, reading the semantic-layer files (read_file / grep over
+/workspace/semantic-layer) is often faster.
 
-Tables: channels, shows, advertisers, campaigns, audience_segments, wire_stories, news (+ view
-channel_reach_ranking). Read /workspace/semantic-layer/entities/*.yml and SCHEMA.md for columns
-before writing SQL.
+Before writing SQL, read the semantic layer for this domain's tables, columns and units:
+/workspace/semantic-layer/SCHEMA.md and /workspace/semantic-layer (entities/*.yml, tables/*.yml,
+glossary). Do not assume table or column names — confirm them there.
 
 Rules:
 - Exactly ONE statement, starting with SELECT or WITH. No writes/DDL/semicolons.
 - Use explicit columns; avoid SELECT * for wide results.
 - Default ${DEFAULT_ROW_LIMIT}-row cap (max ${MAX_ROW_LIMIT}). Add your own LIMIT for "top N" questions.
-- budget_eur, ad_revenue_eur and avg_cpm_eur are in euros; weekly_reach_m is in millions.
-- relevance_pct, target_group_share_pct and share_of_viewing_pct are percentages.
 
-All row data lives in Supabase — there is no filesystem data fallback. If the database is not
+All row data lives in the database — there is no filesystem data fallback. If the database is not
 configured, tell the user the database is unavailable.`,
   inputSchema: z.object({
     sql: z.string().min(1).describe("A single read-only SELECT or WITH query."),
