@@ -1,0 +1,53 @@
+name: shows
+type: dim_table
+table: public.shows
+grain: one row per show / program (51 rows)
+description: |
+  Program dimension across all channels — formats, genres, daypart, and
+  audience performance (average viewers, target-group share).
+use_for:
+  - Program lookups, slate planning, genre/daypart analysis.
+  - Finding inventory adjacencies for a campaign (brand safety, fit).
+do_not_use_for:
+  - Channel-level reach totals (use channels).
+joins:
+  - target_entity: channels
+    relationship: many_to_one
+    join_columns:
+      from: channel_id
+      to: id
+dimensions:
+  - name: id
+    sql: id
+    type: string
+    description: Slug primary key, e.g. germanys-next-topmodel
+  - name: title
+    sql: title
+    type: string
+  - name: channel_id
+    sql: channel_id
+    type: string
+    description: FK to channels.id
+  - name: genre
+    sql: genre
+    type: string
+    profile:
+      sample_values: [entertainment, news, sports, fiction, reality, documentary]
+  - name: daypart
+    sql: daypart
+    type: string
+    profile:
+      sample_values: [daytime, access, prime, late]
+  - name: brand_safe
+    sql: brand_safe
+    type: boolean
+    description: Whether the show is broadly brand-safe for premium advertisers
+measures:
+  - name: avg_viewers_m
+    sql: avg_viewers_m
+    type: avg
+    description: Average audience in millions
+  - name: target_share_pct
+    sql: target_share_pct
+    type: avg
+    description: Market share in the core target group (%)

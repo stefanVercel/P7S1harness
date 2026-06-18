@@ -1,0 +1,52 @@
+name: channels
+type: dim_table
+table: public.channels
+grain: one row per P7S1 channel / property (6 rows)
+description: |
+  Channel dimension covering linear TV (Sat.1, ProSieben, Kabel Eins, sixx) and
+  the Joyn AVOD/streaming property, with weekly reach and ad-revenue aggregates.
+use_for:
+  - Channel lookups, reach rankings, linear-vs-AVOD comparisons.
+  - Joining shows and campaign line items to channel context.
+do_not_use_for:
+  - Show-level performance without joining shows.
+sample_questions:
+  - Which channel has the highest weekly reach?
+  - Compare Joyn AVOD reach to Sat.1 linear.
+joins:
+  - target_entity: shows
+    relationship: one_to_many
+    join_columns:
+      from: id
+      to: channel_id
+dimensions:
+  - name: id
+    sql: id
+    type: string
+    description: URL slug primary key, e.g. sat1, prosieben, joyn
+    profile:
+      distinct_count: 6
+      sample_values: [sat1, prosieben, kabel-eins, sixx, joyn, joyn-plus]
+  - name: name
+    sql: name
+    type: string
+    description: Full channel name
+  - name: kind
+    sql: kind
+    type: string
+    description: linear or avod
+    profile:
+      sample_values: [linear, avod]
+  - name: core_target
+    sql: core_target
+    type: string
+    description: Primary trading demographic, e.g. "Erwachsene 14–49"
+measures:
+  - name: weekly_reach_m
+    sql: weekly_reach_m
+    type: sum
+    description: Unique weekly reach in millions
+  - name: ad_revenue_eur
+    sql: ad_revenue_eur
+    type: sum
+    description: Trailing-quarter ad revenue in euros

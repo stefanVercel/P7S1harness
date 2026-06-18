@@ -1,9 +1,10 @@
 import {
   DEFAULT_PERSONA,
+  PERSONA_LIST,
   PERSONAS,
   isPersonaId,
   type PersonaId,
-} from "../../lib/personas.ts";
+} from "./persona-registry.ts";
 
 /**
  * Shared persona-context helpers used by the agent runtime.
@@ -51,14 +52,15 @@ export function personaFromMessages(
         const parsed = JSON.parse(text) as { persona?: unknown };
         if (isPersonaId(parsed.persona)) return parsed.persona;
       } catch {
-        if (text.includes('"persona":"scout"') || text.includes('"persona": "scout"')) {
-          return "scout";
-        }
-        if (text.includes('"persona":"internal"') || text.includes('"persona": "internal"')) {
-          return "internal";
-        }
-        if (text.includes('"persona":"fan"') || text.includes('"persona": "fan"')) {
-          return "fan";
+        // Non-JSON part (e.g. truncated/streamed): substring-match any known
+        // persona slug from the active domain so detection stays robust.
+        for (const persona of PERSONA_LIST) {
+          if (
+            text.includes(`"persona":"${persona.slug}"`) ||
+            text.includes(`"persona": "${persona.slug}"`)
+          ) {
+            return persona.slug;
+          }
         }
       }
     }
